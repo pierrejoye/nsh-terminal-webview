@@ -1,0 +1,16 @@
+# The committed nsh-api/ is what the sources offer, ships with the crate, and
+# keeps the API of the last version tag. Before the first tag there is nothing
+# to compare with, and only the first two are checked.
+name: API
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: rustup toolchain install stable --profile minimal
+      - run: rustup default stable
+      - uses: native-shell/setup-nsh@v1
+      - run: nsh compat check
