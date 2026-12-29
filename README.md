@@ -9,6 +9,31 @@ go the other way, to the real page. The browser is driven over two pipes, so no 
 
 It uses Native Shell's public API only.
 
+## Status
+
+Not released yet. It builds and passes its tests with Native Shell 0.11.1, the newest release, but works fully only once
+Native Shell replaces changing pictures in place, proposed in
+[longbridge/nsh#8724](https://github.com/longbridge/nsh/pull/8724). Until then, a page that moves shows in half blocks
+only, never sharp; see [Speed](#speed).
+
+At the first Native Shell release with that change:
+
+- `nsh-core` and the other Native Shell crates in `Cargo.toml`, now `"0.11.1"`, ask for that release;
+- this section and the local override under [Speed](#speed) go;
+- `v0.1.0` is tagged. There is no version tag before.
+
+## Install
+
+In an app's directory, with `nsh` 0.11.1 or later:
+
+```sh
+nsh add github:pierrejoye/nsh-terminal-webview
+```
+
+This takes the default branch while there is no version tag. After the first tag the same command takes the newest
+version, and `nsh add github:pierrejoye/nsh-terminal-webview@v0.1.0` takes that one. Installing it into an app this way
+has not been tried yet.
+
 ## Needs
 
 - A terminal with the kitty graphics protocol and Unicode placeholders: kitty or Ghostty, not inside tmux. Others show
@@ -22,7 +47,7 @@ It uses Native Shell's public API only.
 From Rust, add the crate to the app's `Cargo.toml` with the same Native Shell the app uses:
 
 ```toml
-nsh-terminal-webview = { path = "../nshm-terminal-webview" }
+nsh-terminal-webview = { git = "https://github.com/pierrejoye/nsh-terminal-webview" }
 ```
 
 ```rust
@@ -44,8 +69,8 @@ fn App() -> impl IntoElement {
 }
 ```
 
-An app with TSX adds it with `nsh add --path ../nshm-terminal-webview` and imports `TerminalWebView` from
-`nsh-terminal-webview`. This has not been tried.
+An app with TSX adds it with `nsh add` ([Install](#install)) and imports `TerminalWebView` from `nsh-terminal-webview`.
+This has not been tried.
 
 It does not stand in for `<WebView>`: an app that runs on the desktop too picks one per target, by
 `idiom() == Idiom::Terminal` in Rust or `platform.idiom === "terminal"` in TSX.
@@ -89,15 +114,16 @@ cargo run --release --example live-page -- https://example.com
 
 Alt+Left and Alt+Right move through the history, Ctrl+R loads the page again.
 
-The example needs a Native Shell whose terminal host runs a Rust root without a development server. The pinned commit
-does not do that yet: use the override below.
+The example needs a Native Shell whose terminal host runs a Rust root without a development server. 0.11.1 does not do
+that yet: use the override below.
 
 ## Speed
 
-`Cargo.toml` pins Native Shell to commit `8d255c01c` of its `main`. The component builds and passes its tests there, but
-a page that moves is not usable: each new picture deletes the one before and starts as half blocks, so the sharp picture
-is never reached. The change that replaces pictures in place is proposed in
-[longbridge/nsh#8724](https://github.com/longbridge/nsh/pull/8724).
+The component builds and passes its tests with Native Shell 0.11.1, but a page that moves is not usable without the
+picture change: each new picture deletes the one before and starts as half blocks, so the sharp picture is never
+reached. The change that replaces pictures in place is proposed in
+[longbridge/nsh#8724](https://github.com/longbridge/nsh/pull/8724). The numbers below are from Native Shell's `main`, not
+from the release.
 
 The example's page, which moves all the time, in 100 x 40 Cells of 10 x 20 pixels; debug build with optimised
 dependencies, Linux, Chrome 157, read by a program that answers as kitty for 8 seconds:
@@ -110,7 +136,7 @@ dependencies, Linux, Chrome 157, read by a program that answers as kitty for 8 s
 Until it is merged, point the build at a checkout that has it, in `.cargo/config.toml` (ignored by git here):
 
 ```toml
-[patch."https://github.com/longbridge/nsh"]
+[patch.crates-io]
 nsh-core = { path = "<checkout>/crates/nsh-core" }
 nsh-engine = { path = "<checkout>/crates/nsh-engine" }
 nsh-platform-tui = { path = "<checkout>/crates/nsh-platform-tui" }
@@ -121,6 +147,24 @@ nsh-tui-host = { path = "<checkout>/crates/nsh-tui-host" }
 
 `cargo test`. The unit tests need no browser: keys and pointer, decoding, the rule for Ctrl+C, history, pacing. Those in
 `tests/browser.rs` start a real browser on pages they serve themselves, and say "skipped" where there is none.
+
+## Releasing
+
+For the maintainer of this repository. The version is set with the first change of the API after a release, not at the
+end, as a new name is dated with it.
+
+1. Set `version` in `Cargo.toml`.
+2. Run `nsh compat record`, which writes `nsh-api/`, in a clone without the local override of [Speed](#speed).
+3. Commit both, push, and wait for CI: `nsh compat check` compares the API with the last version tag.
+4. Tag that commit and push the tag:
+
+   ```sh
+   git tag v0.1.0
+   git push origin v0.1.0
+   ```
+
+A tag is never moved. Publishing to crates.io too is optional and for later: remove `publish = false` from `Cargo.toml`,
+then `cargo publish`. From then on `nsh compat check` compares with crates.io, not with the tags.
 
 ## Differences from the in-tree version
 
