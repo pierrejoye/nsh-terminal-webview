@@ -1,0 +1,29 @@
+# The version of nsh-terminal-webview that first offered each declaration and member of
+# nsh-api/types/, by the names `nsh compat` reports them. Written by
+# `nsh compat record`: do not edit.
+nsh-terminal-webview.d.ts: PageState 0.1.0
+nsh-terminal-webview.d.ts: PageState.canGoBack 0.1.0
+nsh-terminal-webview.d.ts: PageState.canGoForward 0.1.0
+nsh-terminal-webview.d.ts: PageState.loading 0.1.0
+nsh-terminal-webview.d.ts: PageState.title 0.1.0
+nsh-terminal-webview.d.ts: PageState.url 0.1.0
+nsh-terminal-webview.d.ts: TerminalWebView 0.1.0
+nsh-terminal-webview.d.ts: TerminalWebViewProps 0.1.0
+nsh-terminal-webview.d.ts: TerminalWebViewProps.browser 0.1.0
+nsh-terminal-webview.d.ts: TerminalWebViewProps.onError 0.1.0
+nsh-terminal-webview.d.ts: TerminalWebViewProps.onFocusChange 0.1.0
+nsh-terminal-webview.d.ts: TerminalWebViewProps.onInterrupt 0.1.0
+nsh-terminal-webview.d.ts: TerminalWebViewProps.onMessage 0.1.0
+nsh-terminal-webview.d.ts: TerminalWebViewProps.onNavigate 0.1.0
+nsh-terminal-webview.d.ts: TerminalWebViewProps.quitOnInterrupt 0.1.0
+nsh-terminal-webview.d.ts: TerminalWebViewProps.ref 0.1.0
+nsh-terminal-webview.d.ts: TerminalWebViewProps.scale 0.1.0
+nsh-terminal-webview.d.ts: TerminalWebViewProps.src 0.1.0
+nsh-terminal-webview.d.ts: TerminalWebViewRef 0.1.0
+nsh-terminal-webview.d.ts: TerminalWebViewRef.goBack 0.1.0
+nsh-terminal-webview.d.ts: TerminalWebViewRef.goForward 0.1.0
+nsh-terminal-webview.d.ts: TerminalWebViewRef.injectJavaScript 0.1.0
+nsh-terminal-webview.d.ts: TerminalWebViewRef.load 0.1.0
+nsh-terminal-webview.d.ts: TerminalWebViewRef.node 0.1.0
+nsh-terminal-webview.d.ts: TerminalWebViewRef.postMessage 0.1.0
+nsh-terminal-webview.d.ts: TerminalWebViewRef.reload 0.1.0
