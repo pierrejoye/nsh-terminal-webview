@@ -3,6 +3,11 @@
 A live web page as a component for [Native Shell](https://github.com/longbridge/nsh) apps in a terminal, packaged as an
 nshm (an NSH module).
 
+![A YouTube live webcam playing in the sample app, in a Ghostty window](docs/web-view-in-a-terminal.gif)
+
+The sample app showing a YouTube live stream in Ghostty
+([the same as a film](docs/web-view-in-a-terminal.mp4)).
+
 The page is drawn by the Chrome, Chromium, Edge or Brave already on the machine, in a process of its own without a
 window. The browser sends a picture each time the page changes, and an `image` shows it. The terminal's mouse and keys
 go the other way, to the real page. The browser is driven over two pipes, so no port is open to other programs.
