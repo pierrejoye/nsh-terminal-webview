@@ -1,0 +1,5 @@
+/target
+/Cargo.lock
+/.nsh
+# A local override of the Native Shell checkout (README, "Speed").
+/.cargo
