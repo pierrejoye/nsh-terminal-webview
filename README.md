@@ -17,45 +17,32 @@ go the other way, to the real page. The browser is driven over two pipes, so no 
 
 It uses Native Shell's public API only.
 
-## Status
-
-Not released yet. It builds and passes its tests with Native Shell 0.11.1, the newest release, but works fully only once
-Native Shell replaces changing pictures in place, proposed in
-[longbridge/nsh#8724](https://github.com/longbridge/nsh/pull/8724). Until then, a page that moves shows in half blocks
-only, never sharp; see [Speed](#speed).
-
-At the first Native Shell release with that change:
-
-- `nsh-core` and the other Native Shell crates in `Cargo.toml`, now `"0.11.1"`, ask for that release;
-- this section and the local override under [Speed](#speed) go;
-- `v0.1.0` is tagged. There is no version tag before.
-
 ## Install
 
-In an app's directory, with `nsh` 0.11.1 or later:
+In an app's directory, with [Native Shell](https://github.com/longbridge/nsh) 0.12.0 or later:
 
 ```sh
 nsh add github:pierrejoye/nsh-terminal-webview
 ```
 
-This takes the default branch while there is no version tag. After the first tag the same command takes the newest
-version, and `nsh add github:pierrejoye/nsh-terminal-webview@v0.1.0` takes that one. Installing it into an app this way
-has not been tried yet.
+`nsh add github:pierrejoye/nsh-terminal-webview@v0.1.0` takes that version. With an older `nsh`, run `nsh upgrade` first.
+It is a Rust crate, so building the app needs the [Rust toolchain](https://rustup.rs), 1.97 or later.
 
 ## Needs
 
+- Native Shell 0.12.0 or later: the first release that replaces a changing picture in place
+  ([longbridge/nsh#8724](https://github.com/longbridge/nsh/pull/8724)), which a page that moves needs.
 - A terminal with the kitty graphics protocol and Unicode placeholders: kitty or Ghostty, not inside tmux. Others show
   the page in half blocks.
 - Chrome, Chromium, Edge or Brave.
 - Linux or macOS. On Windows it reports an error in place of the page.
-- For speed, a Native Shell that replaces changing pictures in place; see [Speed](#speed).
 
 ## Use it
 
-From Rust, add the crate to the app's `Cargo.toml` with the same Native Shell the app uses:
+From Rust, add the crate to the app's `Cargo.toml`, next to `nsh-core` 0.12:
 
 ```toml
-nsh-terminal-webview = { git = "https://github.com/pierrejoye/nsh-terminal-webview" }
+nsh-terminal-webview = { git = "https://github.com/pierrejoye/nsh-terminal-webview", tag = "v0.1.0" }
 ```
 
 ```rust
@@ -77,8 +64,30 @@ fn App() -> impl IntoElement {
 }
 ```
 
-An app with TSX adds it with `nsh add` ([Install](#install)) and imports `TerminalWebView` from `nsh-terminal-webview`.
-This has not been tried.
+From TSX, add it with `nsh add` ([Install](#install)):
+
+```tsx
+import { mount, signal, Text, View } from "nsh";
+import { TerminalWebView } from "nsh-terminal-webview";
+
+function App() {
+  const title = signal("");
+  return (
+    <View class="flex-1">
+      <Text>{title()}</Text>
+      <TerminalWebView
+        src="https://example.com"
+        onNavigate={({ state }) => title.set(state.title)}
+        class="flex-1"
+      />
+    </View>
+  );
+}
+
+mount(App);
+```
+
+and run it in the terminal with `nsh run --target tui`.
 
 It does not stand in for `<WebView>`: an app that runs on the desktop too picks one per target, by
 `idiom() == Idiom::Terminal` in Rust or `platform.idiom === "terminal"` in TSX.
@@ -122,34 +131,14 @@ cargo run --release --example live-page -- https://example.com
 
 Alt+Left and Alt+Right move through the history, Ctrl+R loads the page again.
 
-The example needs a Native Shell whose terminal host runs a Rust root without a development server. 0.11.1 does not do
-that yet: use the override below.
-
 ## Speed
-
-The component builds and passes its tests with Native Shell 0.11.1, but a page that moves is not usable without the
-picture change: each new picture deletes the one before and starts as half blocks, so the sharp picture is never
-reached. The change that replaces pictures in place is proposed in
-[longbridge/nsh#8724](https://github.com/longbridge/nsh/pull/8724). The numbers below are from Native Shell's `main`, not
-from the release.
 
 The example's page, which moves all the time, in 100 x 40 Cells of 10 x 20 pixels; debug build with optimised
 dependencies, Linux, Chrome 157, read by a program that answers as kitty for 8 seconds:
 
 | Native Shell | Pictures a second | Pictures deleted | Half blocks written |
 |---|---|---|---|
-| `main`, 8d255c01c | 0 | 0 | 2,926,800 |
-| with the picture change | 60 | 0 | 0 |
-
-Until it is merged, point the build at a checkout that has it, in `.cargo/config.toml` (ignored by git here):
-
-```toml
-[patch.crates-io]
-nsh-core = { path = "<checkout>/crates/nsh-core" }
-nsh-engine = { path = "<checkout>/crates/nsh-engine" }
-nsh-platform-tui = { path = "<checkout>/crates/nsh-platform-tui" }
-nsh-tui-host = { path = "<checkout>/crates/nsh-tui-host" }
-```
+| 0.12.0 | 60 | 0 | 0 |
 
 ## Tests
 
@@ -162,8 +151,8 @@ For the maintainer of this repository. The version is set with the first change 
 end, as a new name is dated with it.
 
 1. Set `version` in `Cargo.toml`.
-2. Run `nsh compat record`, which writes `nsh-api/`, in a clone without the local override of [Speed](#speed).
-3. Commit both, push, and wait for CI: `nsh compat check` compares the API with the last version tag.
+2. Run `nsh compat record`, which writes `nsh-api/`, and describe the version in `CHANGELOG.md`.
+3. Commit them, push, and wait for CI: `nsh compat check` compares the API with the last version tag.
 4. Tag that commit and push the tag:
 
    ```sh
@@ -200,9 +189,9 @@ The web view was first written inside Native Shell's terminal backend. As a comp
 
 ## Not proven yet
 
-- A real kitty or Ghostty window: a program that answers as kitty was used.
+- kitty itself: Ghostty, and a program that answers as kitty, were used.
 - macOS, Edge and Brave: only Linux with Chrome was run.
-- Use from TSX.
+- From TSX, more than showing a page and hearing `navigate`.
 - Speed for large pages that move all over, and over SSH.
 - Drag selection in a page, and several views at once.
 

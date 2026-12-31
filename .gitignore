@@ -1,5 +1,5 @@
 .nsh/
 target/
 /Cargo.lock
-# A local override of the Native Shell crates (README, "Speed").
+# Local settings of Cargo.
 /.cargo/
