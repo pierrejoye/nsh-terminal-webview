@@ -25,7 +25,7 @@ In an app's directory, with [Native Shell](https://github.com/longbridge/nsh) 0.
 nsh add github:pierrejoye/nsh-terminal-webview
 ```
 
-`nsh add github:pierrejoye/nsh-terminal-webview@v0.1.0` takes that version. With an older `nsh`, run `nsh upgrade` first.
+`nsh add github:pierrejoye/nsh-terminal-webview@0.1.0` takes that version. With an older `nsh`, run `nsh upgrade` first.
 It is a Rust crate, so building the app needs the [Rust toolchain](https://rustup.rs), 1.97 or later.
 
 ## Needs
@@ -45,12 +45,19 @@ From Rust, add the crate to the app's `Cargo.toml`, next to `nsh-core` 0.12:
 nsh-terminal-webview = { git = "https://github.com/pierrejoye/nsh-terminal-webview", tag = "v0.1.0" }
 ```
 
+and in an app made with `nsh init --template rust`, this is the whole `src/lib.rs`:
+
 ```rust
 use nsh_core::prelude::*;
 use nsh_terminal_webview::{PageState, terminal_web_view};
 
+#[native_module("my-app/native")]
+fn native(registry: &mut Registry) {
+    registry.register::<App>();
+}
+
 #[component]
-fn App() -> impl IntoElement {
+pub fn App() -> impl IntoElement {
     let title = signal(String::new());
     view()
         .flex_1()
@@ -87,7 +94,8 @@ function App() {
 mount(App);
 ```
 
-and run it in the terminal with `nsh run --target tui`.
+Run either in the terminal with `nsh run --target tui`. The first time builds the app's terminal host, which takes
+several minutes.
 
 It does not stand in for `<WebView>`: an app that runs on the desktop too picks one per target, by
 `idiom() == Idiom::Terminal` in Rust or `platform.idiom === "terminal"` in TSX.
@@ -124,7 +132,11 @@ out while `focus_change` said `true`, or that letter cannot be typed in the page
 
 ## Try it
 
+The example is in this repository, so clone it first:
+
 ```sh
+git clone https://github.com/pierrejoye/nsh-terminal-webview
+cd nsh-terminal-webview
 cargo run --release --example live-page
 cargo run --release --example live-page -- https://example.com
 ```
